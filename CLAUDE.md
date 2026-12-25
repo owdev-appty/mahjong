@@ -5,6 +5,8 @@
 
 ## ファイル
 
+アプリの本体は`kz4wq8tnv2/`フォルダの中にある。いちばん上の階層には、`CLAUDE.md`と`test.js`だけを置く。
+
 - `index.html`：画面、レッスン、対局、コーチ、練習、クイズ、役一覧、用語集。CSSとJavaScriptもこの中
 - `engine.js`：牌と役の計算。画面には依存しない。`window.MJ`として使う
 - `icon.svg`：アプリのアイコン「にっこり中ちゃん」の元データ。`icon-180.png`はiPhone用、`icons/`には1024、512、192pxのPNG
@@ -38,9 +40,11 @@
 ## 公開とホーム画面
 
 GitHub Pagesで公開し、iPhoneのホーム画面に追加して使う。GitHub Freeでは、リポジトリを公開（Public）にする必要がある。
-設定は、Settings › Pages › Deploy from a branch で、`main`の`/ (root)`を選ぶ。`index.html`はいちばん上の階層に置く。
+設定は、Settings › Pages › Deploy from a branch で、`main`の`/ (root)`を選ぶ。
+URLは`https://owdev-appty.github.io/mahjong/kz4wq8tnv2/`。当てられにくくするために、わざと意味のないフォルダ名にしている。**フォルダ名は変えない**（ホーム画面のアイコンが開けなくなるため）。
+検索に出にくくするため、`index.html`に`noindex`を入れている。いちばん上の階層に`index.html`や、アプリへのリンクは置かない。
 
-- ファイルの場所は、すべて相対パスで書く（`https://ユーザー名.github.io/リポジトリ名/`で動かすため）
+- ファイルの場所は、すべて相対パスで書く（フォルダの中で動かすため）
 - `sw.js`は、つながるときは新しい内容を先に取り、つながらないときだけ保存した内容を使う。公開に必要なファイルを増やしたら、`FILES`にも足す
 - Claudeの中で開いたときは、`sw.js`は動かない
 - 公開されるので、個人情報やパスワード、鍵をファイルに書かない

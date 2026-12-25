@@ -1,5 +1,5 @@
 // 実行: node test.js（NG が出なければOK）
-require('./engine.js');
+require('./kz4wq8tnv2/engine.js');
 const M = globalThis.MJ;
 const P = s => { const r = []; for (const [, d, k] of s.matchAll(/(\d+)([mpsz])/g)) for (const x of d) r.push('mpsz'.indexOf(k) * 9 + +x - 1); return r; };
 const c = s => M.count(P(s));
