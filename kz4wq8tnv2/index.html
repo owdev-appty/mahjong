@@ -63,9 +63,9 @@ main.glos>:not(header):not(#gp),main:not(.glos)>#gp{display:none}
 main.home>:not(header):not(#hm),main:not(.home)>#hm,main.quiz>:not(header):not(#qz),main:not(.quiz)>#qz{display:none}
 #hm,#qz{display:grid;gap:14px}#hm h2,#qz h2{margin:0;font-size:22px;font-weight:900;line-height:1.3}
 #nx{background:#fff;color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:6px}#nx p{margin:0}#nx small{font-size:14px;font-weight:700;color:#46586a}#nx button{margin-top:8px;min-height:52px;font-size:18px}
-#rd{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rd button{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 12px}
+#rd{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rd button{width:100%;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:left;padding:10px 12px}
 #rd .n{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}#rd .d .n{background:var(--hot);color:var(--ink);border-color:var(--hot)}#rd .now{box-shadow:inset 0 0 0 2px var(--hot)}
-#rd small{display:block;font-weight:500;font-size:14px;color:#d3e6f5;line-height:1.4}#rd em{font-style:normal;font-size:14px;color:var(--hot)}
+#rd small{display:block;font-weight:500;font-size:14px;color:#d3e6f5;line-height:1.4}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #hq{background:var(--deep);border-radius:18px;padding:14px 16px;display:grid;gap:8px}#hq p{margin:0}#hz{background:var(--mat)}.mt{height:10px;border-radius:5px;background:var(--mat);overflow:hidden}.mt i{display:block;height:100%;background:var(--hot)}
 #qz .card{background:#fff;color:var(--ink);border-radius:18px;padding:16px}#qz .card p{margin:0 0 6px}#qo{display:grid;gap:9px}#qo.tl{grid-template-columns:repeat(4,minmax(0,1fr))}#qo button{min-height:50px;display:flex;justify-content:center;align-items:center;gap:3px}#qo .t{width:44px}
@@ -696,30 +696,30 @@ $('qn').onclick=()=>{if(Q.i>=Q.a.length)return quiz();Q.i++;Q.p=Q.o=Q.x=null;dra
 // ---- ホーム
 const alive=()=>S&&(S.phase!=='end'||(S.m&&!S.end.fin)),play=n=>{GO=null;if(alive()&&S.lv===n)return resume();if(n>3)S=null;mem.lv=n;save();deal()};
 const resume=()=>{L=null;setSeat(wind(0));GO=S.goal||null;show('game');$('lv').value=S.goal?21:S.lv;if(['draw','cpu','me'].includes(S.phase))go();else render()};
-// 学ぶ順番: [名前, 説明, 済みか, 開く, 進み具合, メニューの値]。ホームもメニューも、この一覧から作る
+// 学ぶ順番: [名前, 説明, 済みか, 開く, // 学ぶ順番: [名前, 説明, 済みか, 開く, メニューの値]メニューの値]。ホームもメニューも、この一覧から作る
 const RO=[
-['ゼロから','牌の種類と、アガリの形を知る',()=>mem.done.l0,()=>lesson(mem.li||0,0),()=>mem.li?`${mem.li}/${LES.length}`:'',0],
-['卓の見方','山・ドラ・リーチの置き方を見る',()=>mem.done.l9,()=>lesson(mem.ti||0,1),()=>mem.ti?`${mem.ti}/${TBL.length}`:'',9],
-['コーチと打つ','ルールは打ちながら教えます',()=>mem.done.g1>1,()=>play(1),()=>mem.done.g1?`${mem.done.g1}局`:'',1],
-['鳴きあり','ポンとチーを使う',()=>mem.done.g2>1,()=>play(2),()=>mem.done.g2?`${mem.done.g2}局`:'',2],
-['本番','相手もアガってきます',()=>mem.done.w3,()=>play(3),()=>mem.done.g3?`${mem.done.g3}局`:'',3],
-['守り方','リーチされたとき、安全な牌を選ぶ',()=>mem.done.l6,()=>lesson(mem.di||0,3),()=>mem.di?`${mem.di}/${DEF.length}`:'',24],
-['試合（計算おまかせ）','4局で点を競います',()=>mem.done.m4,()=>play(4),()=>mem.done.m4?`${mem.done.m4}回・最高${mem.best4}位`:'',4],
-['点数のしくみ','アガった手が何点になるかを知る',()=>mem.done.l5,()=>lesson(mem.pi||0,2),()=>mem.pi?`${mem.pi}/${PTS.length}`:'',12],
-['試合（自分で計算）','アガるたびに、自分で計算します',()=>mem.done.m5,()=>play(5),()=>mem.done.m5?`${mem.done.m5}回・最高${mem.best5}位`:'',5]];
-const nameOf=v=>RO.find(x=>x[5]===v)[0];
+['ゼロから','牌の種類と、アガリの形を知る',()=>mem.done.l0,()=>lesson(mem.li||0,0),0],
+['卓の見方','山・ドラ・リーチの置き方を見る',()=>mem.done.l9,()=>lesson(mem.ti||0,1),9],
+['コーチと打つ','ルールは打ちながら教えます',()=>mem.done.g1>1,()=>play(1),1],
+['鳴きあり','ポンとチーを使う',()=>mem.done.g2>1,()=>play(2),2],
+['本番','相手もアガってきます',()=>mem.done.w3,()=>play(3),3],
+['守り方','リーチされたとき、安全な牌を選ぶ',()=>mem.done.l6,()=>lesson(mem.di||0,3),24],
+['試合（計算おまかせ）','4局で点を競います',()=>mem.done.m4,()=>play(4),4],
+['点数のしくみ','アガった手が何点になるかを知る',()=>mem.done.l5,()=>lesson(mem.pi||0,2),12],
+['試合（自分で計算）','アガるたびに、自分で計算します',()=>mem.done.m5,()=>play(5),5]];
+const nameOf=v=>RO.find(x=>x[4]===v)[0];
 function home(){
  L=null;show('home');$('lv').value=7;const mid=alive(),d=due().length;
  $('nx').innerHTML=mid?`<small>途中の対局</small><h2>${S.goal?`役づくり「${goalOf()[1]}」`:`「${nameOf(S.lv)}」`}のつきから</h2><p>${S.m?`東${S.m.k}局。あなたは${F(S.m.pts[0])}点です。`:`残り${S.wall.length}枚の場面です。`}</p><button class="go" id="ng">対局にもどる</button>`.replace('のつき','のつづき'):'';
  if(mid)$('ng').onclick=resume;
  $('pr').innerHTML=PR.map((x,i)=>`<button data-i="${i}">${x[0]}<small>${x[1]}</small></button>`).join('');
- $('rd').innerHTML=RO.map((y,i)=>`<li><button data-i="${i}" class="${y[2]()?'d':''}"><span class="n">${y[2]()?'<svg width="18" height="18" viewBox="0 0 18 18" role="img" aria-label="済み"><path d="M3 9l4 4 8-9" fill="none" stroke="#17242e" stroke-width="3" stroke-linecap="round"/></svg>':i+1}</span><span>${y[0]}<small>${y[1]}</small></span><em>${y[2]()&&/\//.test(y[4]())?'':y[4]()}</em></button></li>`).join('');
+ $('rd').innerHTML=RO.map((y,i)=>`<li><button data-i="${i}" class="${y[2]()?'d':''}"><span class="n">${y[2]()?'<svg width="18" height="18" viewBox="0 0 18 18" role="img" aria-label="済み"><path d="M3 9l4 4 8-9" fill="none" stroke="#17242e" stroke-width="3" stroke-linecap="round"/></svg>':i+1}</span><span>${y[0]}<small>${y[1]}</small></span></button></li>`).join('');
  $('hq').innerHTML=`<h2>復習クイズ</h2><p>${mem.done.l0||known()?d?`今日の復習は<b>${Math.min(d,5)}問</b>です。`:'今日の復習は終わりました。もう一度解いてもかまいません。':'「ゼロから」のあとに解くと、覚えやすくなります。'}</p><div class="mt" role="img" aria-label="覚えた問題 ${known()} / ${QB.length}"><i style="width:${known()/QB.length*100}%"></i></div><p style="font-size:14px">日をあけて2回正解した問題：${known()} / ${QB.length}</p><button id="hz">クイズをする</button>`;
  $('hz').onclick=quiz}
 $('rd').onclick=e=>{const b=e.target.closest('button');if(b)RO[+b.dataset.i][3]()};
 const best=k=>mem.dr?.[k]?`最高 ${mem.dr[k]}/5`:'';
 const PR=[['何を切る？','捨てる牌を選ぶ。1回5問',()=>drill('cut'),20],['役づくり','お題の役でアガる',goals,21],['安全な牌はどれ？','リーチされたときの守り',()=>drill('def'),22],['聞き取り','牌の名前を音で覚える',()=>drill('ear'),23]];
-$('o1').innerHTML=RO.map((x,i)=>`<option value="${x[5]}">${i+1} ${x[0]}</option>`).join('');$('o2').innerHTML=[...PR,['復習クイズ',0,0,6]].map(x=>`<option value="${x[3]}">${x[0]}</option>`).join('');
+$('o1').innerHTML=RO.map((x,i)=>`<option value="${x[4]}">${i+1} ${x[0]}</option>`).join('');$('o2').innerHTML=[...PR,['復習クイズ',0,0,6]].map(x=>`<option value="${x[3]}">${x[0]}</option>`).join('');
 $('pr').onclick=e=>{const b=e.target.closest('button');if(b)PR[+b.dataset.i][2]()};
 // ---- 練習ドリル
 let D=null;const KN={cut:20,def:22,ear:23};
