@@ -67,7 +67,7 @@ main.home>:not(header):not(#hm),main:not(.home)>#hm,main.quiz>:not(header):not(#
 #rd .n{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}#rd .d .n{background:var(--hot);color:var(--ink);border-color:var(--hot)}#rd .now{box-shadow:inset 0 0 0 2px var(--hot)}
 #rd small{display:block;font-weight:500;font-size:14px;color:#d3e6f5;line-height:1.4}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#hq{background:var(--deep);border-radius:18px;padding:14px 16px;display:grid;gap:8px}#hq p{margin:0}#hz{background:var(--mat)}.mt{height:10px;border-radius:5px;background:var(--mat);overflow:hidden}.mt i{display:block;height:100%;background:var(--hot)}
+#hq{background:var(--deep);border-radius:18px;padding:14px 16px;display:grid;gap:8px}#hq p{margin:0}#hz{background:var(--mat)}
 #qz .card{background:#fff;color:var(--ink);border-radius:18px;padding:16px}#qz .card p{margin:0 0 6px}#qo{display:grid;gap:9px}#qo.tl{grid-template-columns:repeat(4,minmax(0,1fr))}#qo button{min-height:50px;display:flex;justify-content:center;align-items:center;gap:3px}#qo .t{width:44px}
 #qo .r{background:var(--hot);color:var(--ink)}#qo .x{opacity:.45}#qr{background:var(--deep);border-radius:14px;padding:10px 14px}#qr:empty{display:none}#qr b{color:var(--hot)}
 </style>
@@ -714,7 +714,7 @@ function home(){
  if(mid)$('ng').onclick=resume;
  $('pr').innerHTML=PR.map((x,i)=>`<button data-i="${i}">${x[0]}<small>${x[1]}</small></button>`).join('');
  $('rd').innerHTML=RO.map((y,i)=>`<li><button data-i="${i}" class="${y[2]()?'d':''}"><span class="n">${y[2]()?'<svg width="18" height="18" viewBox="0 0 18 18" role="img" aria-label="済み"><path d="M3 9l4 4 8-9" fill="none" stroke="#17242e" stroke-width="3" stroke-linecap="round"/></svg>':i+1}</span><span>${y[0]}<small>${y[1]}</small></span></button></li>`).join('');
- $('hq').innerHTML=`<h2>復習クイズ</h2><p>${mem.done.l0||known()?d?`今日の復習は<b>${Math.min(d,5)}問</b>です。`:'今日の復習は終わりました。もう一度解いてもかまいません。':'「ゼロから」のあとに解くと、覚えやすくなります。'}</p><div class="mt" role="img" aria-label="覚えた問題 ${known()} / ${QB.length}"><i style="width:${known()/QB.length*100}%"></i></div><p style="font-size:14px">日をあけて2回正解した問題：${known()} / ${QB.length}</p><button id="hz">クイズをする</button>`;
+ $('hq').innerHTML=`<h2>復習クイズ</h2><p>${mem.done.l0||known()?d?`今日の復習は<b>${Math.min(d,5)}問</b>です。`:'今日の復習は終わりました。もう一度解いてもかまいません。':'「ゼロから」のあとに解くと、覚えやすくなります。'}</p><button id="hz">クイズをする</button>`;
  $('hz').onclick=quiz}
 $('rd').onclick=e=>{const b=e.target.closest('button');if(b)RO[+b.dataset.i][3]()};
 const best=k=>mem.dr?.[k]?`最高 ${mem.dr[k]}/5`:'';
