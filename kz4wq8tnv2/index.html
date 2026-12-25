@@ -21,7 +21,7 @@ button.go{background:var(--hot);color:var(--ink)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <main>
 <style>
-#cb{width:100%;margin-top:6px}#cb,#pb,#cl,#gc,#wc,#tcl,#pc2{background:#bfe3f7;color:var(--ink)}main:is(.les,.quiz,.dr,.goal)>#cb#cb{display:block}#logo{border-radius:10px;flex:none}main:not(.home,.les,.quiz,.glos,.dr,.goal) #logo{display:none}#sd{padding:6px 10px}main:is(.home,.les,.quiz,.glos,.dr,.goal) #sd{display:none}#sd[aria-pressed=true]{background:var(--hot);color:var(--ink)}#sd[aria-pressed=true] .off,#sd[aria-pressed=false] .on{display:none}#gb{padding:6px 10px}
+#cb{width:100%;margin-top:6px}#cb,#pb,#cl,#gc,#wc,#tcl,#pc2,#xc{background:#bfe3f7;color:var(--ink)}main:is(.les,.quiz,.dr,.goal)>#cb#cb{display:block}#logo{border-radius:10px;flex:none}main:not(.home,.les,.quiz,.glos,.dr,.goal) #logo{display:none}#sd{padding:6px 10px}main:is(.home,.les,.quiz,.glos,.dr,.goal) #sd{display:none}#sd[aria-pressed=true]{background:var(--hot);color:var(--ink)}#sd[aria-pressed=true] .off,#sd[aria-pressed=false] .on{display:none}#gb{padding:6px 10px}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h1{word-break:keep-all;font-size:17px;line-height:1.1;margin:0;font-weight:900;flex:1 1 84px}
 #lv{flex:0 0 116px;width:116px;text-overflow:ellipsis}#info>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}#info>.b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}main.over>#slots,main.over.mt4>#rivers,main.over.mine>#hand,main.over.mine>#mel{display:none}
@@ -155,6 +155,7 @@ footer{font-size:13px;color:#d3e6f5}
 #pd{width:min(480px,calc(100vw - 32px))}
 </style>
 <dialog id="pd"><h2>点数早見表</h2><p>①役とドラの「翻」を足す。②4翻までは「符」も見る。③表で点を探す。符が分からないときは、鳴かずにロンなら40符（ピンフは30符）、ほかは30符で見れば近い点になります。</p><div class="sg" id="ps"></div><div id="pv"></div><button class="go" id="pc2">とじる</button></dialog>
+<dialog id="xd"><h2>途中の対局があります</h2><p id="xt"></p><button class="go" id="xr">途中の対局にもどる</button><button id="xn">消して、新しく始める</button><button id="xc">とじる</button></dialog>
 <dialog id="tdl"><h2>いまの卓を上から見た図</h2><div id="tv"></div><p>手前があなた。オレンジの列が山で、薄暗い所は上の段がなくなり1枚だけ残った所です。紫の14枚は最後まで引きません。右下は鳴いた牌の置き場所。横向きの牌の位置で、だれからもらったかが分かります。</p><button class="go" id="tcl">とじる</button></dialog>
 <style>
 #now{background:#e6f0f7;border-radius:12px;padding:10px 12px;margin-top:10px}#now:empty{display:none}#now p{font-size:15px}#now .row{margin:6px 0 8px}#now .am{border-top:1px solid #b9cfde;padding:8px 0 2px}#now .am i{font-style:normal;font-size:13px;font-weight:700;background:#fff;border-radius:8px;padding:1px 8px;margin-left:8px}
@@ -235,6 +236,9 @@ const W=['あなた','右の人','向かい','左の人'];
 let mem={lv:0,li:0,tip:0,auto:true,seen:{},done:{},q:{}};try{mem={...mem,...JSON.parse(localStorage.getItem('mj')||'{}')}}catch{}
 if(mem.seen.les&&!mem.li)mem.done.l0=1;mem.goal=mem.goal||{};if(!(mem.lv>0&&mem.lv<6))mem.lv=1;
 const save=()=>{try{localStorage.setItem('mj',JSON.stringify(mem))}catch{}};
+// 途中の対局は、記録（mj）とは別のキーに残す。読み込み直しても、ホームの「対局にもどる」から続けられる
+const keep=()=>{try{alive()?localStorage.setItem('mjg',JSON.stringify(S)):localStorage.removeItem('mjg')}catch{}};
+const kept=()=>{try{const s=JSON.parse(localStorage.getItem('mjg')||'null'),ok=s&&[1,1.5,2,3,4,5].includes(s.lv)&&s.hands?.length===4&&s.rv?.length===4&&Array.isArray(s.wall)&&['intro','draw','cpu','me','offer','end'].includes(s.phase)&&!!s.goal===(s.lv===1.5)&&(!s.goal||GOALS.some(g=>g[0]===s.goal))&&!!s.m===s.lv>3;return ok?s:null}catch{return null}};
 let S=null,V='home',sel=null,timer=0,hint=false;
 const show=v=>{clearTimeout(timer);V=v;document.querySelector('main').className=v==='game'?'':v;scrollTo(0,0)};
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,mem.snd&&V==='game'&&ms<700?ms+500:ms)};
@@ -438,7 +442,7 @@ const GOALS=[
 ['ittsu','一気通貫',/一気通貫/,1,'★★★','1種類で1から9。',[9,10,11,12,13,14,15,16,17],'1種類の1から9のうち、足りない数字を待ちます。'],
 ['sanshoku','三色同順',/三色同順/,1,'★★★','同じ数字の順番を3種類で。',[1,2,3,10,11,12,19,20,21],'3種類で同じ数字をそろえます。足りない1枚は、チーでも大丈夫です。']];
 let GO=null;const goalOf=()=>S?.goal?GOALS.find(g=>g[0]===S.goal):null,rk=(c,m,l)=>S.goal&&MJ.goalDist(c.slice(),m,S.goal)<90?MJ.goalRank(c,m,l,S.goal):rank(c,m,l);
-const setGoal=g=>{GO=g;S=null;deal()};
+const setGoal=g=>swap(()=>{GO=g;S=null;deal()});
 const goals=()=>{show('goal');$('lv').value=21;$('gl2').innerHTML=GOALS.map(g=>`<button data-g="${g[0]}"><span>${g[1]}</span><em>${mem.goal[g[0]]?`達成 ${mem.goal[g[0]]}回`:g[4]}</em><small>${g[5]}${g[3]?'':'鳴きなし。'}</small>${g[6].length?row(g[6]):''}</button>`).join('')};
 $('gl2').onclick=e=>{const b=e.target.closest('button');if(b)setGoal(b.dataset.g)};
 function deal(){
@@ -457,6 +461,8 @@ const ev=(who,win,tsumo,more=0)=>evaluate({c:count([...S.hands[who],win]),melds:
 const formed=(who,win)=>shanten(count([...S.hands[who],win]),who?0:S.melds.length)===-1;
 const myWaits=()=>waits(count(S.hands[0]),S.melds.length);
 const furiten=()=>S.fu||myWaits().some(t=>S.rv[0].some(d=>d.t===t));
+// tを捨ててテンパイしたとき、フリテンになるか（捨てる牌そのものが待ちになる形も含む）
+const furi=t=>{const c=count(full());c[t]--;return waits(c,S.melds.length).some(x=>x===t||S.rv[0].some(d=>d.t===x))};
 function go(){
  if(S.phase==='draw'){
   if(!S.wall.length){S.phase='end';S.end={k:'draw'};if(S.m)settle();fin();render();return}
@@ -477,8 +483,8 @@ function cpu(){
 }
 function throwT(w,t,r){
  const h=S.drawn===null?S.hands[w].slice():[...S.hands[w],S.drawn];h.splice(h.lastIndexOf(t),1);S.hands[w]=h.sort((a,b)=>a-b);S.drawn=null;S.ban=[];
- S.ipp[w]=0;if(r){S.ri[w]=S.m&&!S.rv[w].length&&!S.melds.length?2:1;if(S.m){S.m.pts[w]-=1000;S.m.pot++}S.ipp[w]=1;S.rAt=S.rAt||{};S.rAt[w]=S.rv.flat().length}
- const x=S.red?.[t]===w&&!S.hands[w].includes(t)?1:0;if(x)S.red[t]=null;S.rv[w].push({t,r,x});voice(r?'リーチ':RD(t));S.last=[w,t];sel=null;S.ds=false;
+ S.ipp[w]=0;if(r){S.ri[w]=S.m&&!S.rv[w].length&&!S.melds.length?2:1;if(S.m){S.m.pts[w]-=1000;S.m.pot++}S.ipp[w]=1}
+ const x=S.red?.[t]===w&&!S.hands[w].includes(t)?1:0;if(x)S.red[t]=null;S.rv[w].push({t,r,x,a:[0,1,2,3].filter(i=>i!==w&&S.ri[i])});voice(r?'リーチ':RD(t));S.last=[w,t];sel=null;S.ds=false;
  if(!w)return ronCpu(w,t);
  const o={};const f=formed(0,t),fr=f&&!furiten()&&ev(0,t,false)?.han,near=[1,2,3].filter(i=>!fr||(w+i)%4>w);if(cpuRon(w,t,near))return;
  if(f){const e=ev(0,t,false);if(furiten())S.note=`いまの${name(t)}で形は完成ですが、「フリテン」なのでロンできません。自分の待ち牌を前に捨てた（または見送った）ときは、自分で引くツモだけがアガリになります。`;
@@ -540,7 +546,8 @@ function drop(t,r){if(S.phase!=='me'||S.ban.includes(t))return;
  if(!S.ri[0]&&S.log){const a=rk(count(full()),S.melds,left()).filter(x=>!S.ban.includes(x.t)),b=a[0],x=a.find(y=>y.t===t);S.log.n++;if(x.s===b.s&&x.n>=b.n*.6)S.log.g++;else if(x.s>b.s||!S.log.m)S.log.m=[t,b.t]}
  S.note='';throwT(0,t,r)}
 function pass(){const o=S.offer;if(o.ron)S.fu=true;S.offer=null;ronCpu(o.w,o.t)}
-function call(ts,k){const o=S.offer;ts.forEach(u=>S.hands[0].splice(S.hands[0].indexOf(u),1));voice(k==='t'?'ポン':'チー');const all=[...ts,o.t].sort((a,b)=>a-b);
+function call(ts,k){const o=S.offer;if(o.ron&&cpuRon(o.w,o.t,[1,2,3]))return; // 自分がロンせずに鳴いても、ほかの人のロンが先
+ ts.forEach(u=>S.hands[0].splice(S.hands[0].indexOf(u),1));voice(k==='t'?'ポン':'チー');const all=[...ts,o.t].sort((a,b)=>a-b);
  S.melds.push({k,t:all[0],ts:all,f:o.w,x:o.t});{const d=S.rv[o.w].at(-1);d.c=1;if(d.x)S.red[o.t]='m';ts.forEach(u=>{if(S.red?.[u]===0&&!S.hands[0].includes(u))S.red[u]='m'})}S.ipp=[0,0,0,0];
  S.ban=k==='t'?[o.t]:kui(o.t,ts[0]-o.t,ts[1]-o.t);S.offer=null;S.turn=0;S.drawn=null;S.phase='me';S.fu=false;hint=false;sel=null;S.tip='鳴くとリーチはできません。だから別の役（役牌やタンヤオ）が必要になります。';render()}
 function win(w,t,tsumo,e,from){
@@ -594,25 +601,27 @@ function coach(){
   const c=count(full()),o=S.melds.length,e=canTsumo();
   const gx=S.goal&&e&&!e.yaku.some(y=>goalOf()[2].test(y[0]));
   if(e){H=say('完成しています！',gx?`アガれますが、お題の<b>${goalOf()[1]}</b>がついていません。アガるか、1枚捨ててお題を目指すか、選べます。`:'自分で引いてアガることを「ツモ」と言います。');b('tsumo','ツモ',()=>win(0,S.drawn,true,e),1)}
-  if(S.ri[0]){if(!e)H=say('リーチ中です',`待ちは${myWaits().map(name).join('、')}。引いた牌がちがうので、そのまま捨てます。`,note)}
+  if(S.ri[0]){if(!e)H=say('リーチ中です',`待ちは${myWaits().map(name).join('、')}。引いた牌がちがうので、そのまま捨てます。`,furiten()?'<small>いまは「フリテン」です。ほかの人の捨て牌ではアガれず、自分で引くツモだけがアガリになります。</small>':note)}
   else{
    const all=rk(c,S.melds,left()).filter(r=>!S.ban.includes(r.t)),r0=all[0],show=mem.auto||hint,canR=!o&&r0.s===0&&S.wall.length>3&&!(S.m&&S.m.pts[0]<1000);
    S.okR=canR?all.filter(r=>!r.s).map(r=>r.t):[];
    if(show)recT=r0.t;
+   const fz=S.okR.filter(furi),allF=canR&&fz.length===S.okR.length;
    const foe=[1,2,3].filter(i=>S.ri[i]);
    const safe=foe.length?[...new Set(full())].filter(t=>foe.every(f=>S.rv[f].some(d=>d.t===t)||S.rv.flat().some(d=>d.t===t&&d.a?.includes(f)))):[];
-   const danger=foe.length?`<small>${foe.map(f=>W[f]).join('と')}がリーチ中。${safe.length?`その人の捨て牌と同じ<b>${safe.map(name).join('、')}</b>なら、ロンされず安全です。`:'その人の捨て牌と同じ牌なら安全ですが、いまは持っていません。'}</small>`:'';
+   const danger=foe.length?`<small>${foe.map(f=>W[f]).join('と')}がリーチ中。${safe.length?`<b>${safe.map(name).join('、')}</b>なら安全です。その人が捨てた牌か、リーチのあとにロンされなかった牌だからです。`:'その人が捨てた牌や、リーチのあとにロンされなかった牌なら安全ですが、いまは持っていません。'}</small>`:'';
    if(e){}
    else if(sel!==null){const r=all.find(x=>x.t===sel);
     H=say(r===r0?`${name(sel)}、いい選択です`:r.s>r0.s?`${name(sel)}は残したい牌です`:r.n<r0.n*.6?`${name(sel)}は少しもったいないかも`:`${name(sel)}でも大丈夫です`,
-     r===r0?why(r,all,c):r.s>r0.s?`捨てると、できかけの組がこわれて1枚分遠回りになります。${show?`おすすめは${name(r0.t)}。`:'ほかの牌も選んでみましょう。'}`:r.n<r0.n*.6?`遠くはなりませんが、次に役立つ牌が${r.n}枚に減ります（いちばん多い捨て方は${r0.n}枚）。`:'アガリまでの近さは変わりません。',(S.red?.[sel]===0&&c[sel]===1)?`<small><b>赤ドラ</b>です。残してアガれば1翻増えます。</small>`:sel===S.dora?'<small><b>ドラ</b>です。残してアガれば1翻増えます。</small>':'',danger);
+     r===r0?why(r,all,c):r.s>r0.s?`捨てると、できかけの組がこわれて1枚分遠回りになります。${show?`おすすめは${name(r0.t)}。`:'ほかの牌も選んでみましょう。'}`:r.n<r0.n*.6?`遠くはなりませんが、次に役立つ牌が${r.n}枚に減ります（いちばん多い捨て方は${r0.n}枚）。`:'アガリまでの近さは変わりません。',(S.red?.[sel]===0&&c[sel]===1)?`<small><b>赤ドラ</b>です。残してアガれば1翻増えます。</small>`:sel===S.dora?'<small><b>ドラ</b>です。残してアガれば1翻増えます。</small>':'',r.s===0&&furi(sel)?'<small>これを捨てると「<b>フリテン</b>」です。待ち牌を自分で捨てたことになるので、ロンはできません。自分で引くツモならアガれます。</small>':'',danger);
     b('drop',`${name(sel)}を捨てる`,()=>{const t=sel;drop(t,S.ds?1:0)},1)}
    else if(S.ds)H=say('どれを捨ててリーチしますか？','明るい牌なら、テンパイのままです。');
-   else if(canR)H=say('テンパイ！ リーチできます','「リーチ」は、あと1枚と宣言すること。<b>それだけで役になる</b>ので、必ずアガれる形になります。宣言後は手を変えられません。'+(S.m?'1,000点を出しますが、アガれば戻ってきます。':'本物の卓では、ここで1,000点の棒を出します。'),danger||note);
+   else if(allF)H=say('テンパイ！ でも「フリテン」です','待ち牌を自分で捨てているので、<b>ロンはできません</b>。リーチをしても、アガれるのは自分で引くツモだけです。','リーチをせずに、手を変えて待ちを変える道もあります。',danger||note);
+   else if(canR)H=say('テンパイ！ リーチできます','「リーチ」は、あと1枚と宣言すること。<b>それだけで役になる</b>ので、ほかに役がなくてもアガれます。宣言後は手を変えられません。'+(S.m?'1,000点を出しますが、アガれば戻ってきます。':'本物の卓では、ここで1,000点の棒を出します。'),fz.length?`<small>ただし、${fz.map(name).join('、')}を捨てると「フリテン」になり、ロンができません。</small>`:'',danger||note);
    else if(shanten(c,o)===-1)H=say('形は完成、でも役がありません','アガるには役が1つ必要です。1枚捨てて、役のある形を目指しましょう。');
    else H=say(show?`${name(r0.t)}を捨てるのがおすすめ`:'いらない牌はどれでしょう？',show?why(r0,all,c):'牌をタップすると、捨てたらどうなるか教えます。',danger||note||(S.tip?`<small>${S.tip}</small>`:''));
    if(plan(c,S.melds)==='none'&&!e&&!S.goal)H+='<small>鳴いた組だけでは、まだ役が見えません。役牌を3枚そろえると役になります。</small>';
-   if(canR&&!e)S.ds?b('nr','リーチをやめる',()=>{S.ds=false;sel=null;render()}):b('ri','リーチする',()=>{S.ds=true;sel=S.okR.includes(sel)?sel:r0.t;render()},sel===null);
+   if(canR&&!e)S.ds?b('nr','リーチをやめる',()=>{S.ds=false;sel=null;render()}):b('ri','リーチする',()=>{S.ds=true;sel=S.okR.includes(sel)?sel:S.okR.find(t=>!fz.includes(t))??r0.t;render()},sel===null&&!allF);
    if(!show&&sel===null&&!e)b('hint','ヒントを見る',()=>{hint=true;render()});
   }}
  else{const o=S.melds.length;H=say(S.turn?`${W[S.turn]}の番です`:'次の番へ進みます',S.last?`${W[S.last[0]]}が${name(S.last[1])}を捨てました。`:'',`あなたは${step(shanten(count(S.hands[0]),o))}です。`,note)}
@@ -635,6 +644,7 @@ function render(){
  $('hand').innerHTML=hs.map(([t,i,n])=>{const no=S.phase==='me'&&(S.ban.includes(t)||(S.ds&&!S.okR.includes(t)));let c=n?'new ':'';if(t===recT&&!rd&&can&&!no){c+='rec ';rd=true}if(t===sel&&!sd){c+='sel ';sd=true}if(no)c+='no';return `<button id="h${i}" data-t="${t}" class="${c}" ${can&&!no?'':'disabled'} aria-label="${name(t)}${n?'（引いた牌）':''}">${T(t,'',S.red?.[t]===0&&!rk[t]&&(rk[t]=1))}</button>`}).join('');
  $('mel').innerHTML=S.melds.map(m=>`<div>${m.k==='t'?'ポン':'チー'} ${m.ts.map((t,i)=>T(t,'',S.red?.[t]==='m'&&m.ts.indexOf(t)===i)).join('')}</div>`).join('');
  if(f&&$(f))$(f).focus({preventScroll:true});
+ keep();
 }
 $('hand').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const t=+b.dataset.t;if(sel===t)return drop(t,S.ds?1:0);sel=t;render()};
 $('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tbv'){$('tv').innerHTML=table({dice:S.dice||[3,4],nodice:1,dl:S.dl||0,n:122-S.wall.length,ind:S.ind,gap:S.drawn!==null&&!S.turn,hands:[0,1,2,3].map(i=>i?13+(S.turn===i&&S.drawn!==null?1:0):S.turn?S.hands[0]:full()),rv:S.rv,ri:S.ri,melds:S.melds.filter(m=>m.x!=null)});$('tdl').showModal()}else if(b.id==='yk')openY();else if(b.id==='new')deal();else if(b.id==='ptb')openP([S.dl?0:1,0]);else{mem.auto=!mem.auto;save();render()}};
@@ -694,9 +704,14 @@ $('qo').onclick=e=>{const b=e.target.closest('button');if(!b||Q.p!==null)return;
  save();drawQ();$('qn').focus({preventScroll:true})};
 $('qn').onclick=()=>{if(Q.i>=Q.a.length)return quiz();Q.i++;Q.p=Q.o=Q.x=null;drawQ();scrollTo(0,0)};
 // ---- ホーム
-const alive=()=>S&&(S.phase!=='end'||(S.m&&!S.end.fin)),play=n=>{GO=null;if(alive()&&S.lv===n)return resume();if(n>3)S=null;mem.lv=n;save();deal()};
+const alive=()=>S&&(S.phase!=='end'||(S.m&&!S.end.fin)),play=n=>{if(alive()&&S.lv===n)return resume();swap(()=>{GO=null;if(n>3)S=null;mem.lv=n;save();deal()})};
+// 途中の対局を消して別の対局を始める前に、確かめる。まだ打っていない局なら聞かない
+const gname=()=>S.goal?`役づくり「${goalOf()[1]}」`:`「${nameOf(S.lv)}」`,fresh=()=>S.phase==='intro'&&(!S.m||(S.m.k===1&&!S.m.hon));let go2=null;
+const swap=f=>{if(!alive()||fresh())return f();go2=f;$('xt').textContent=`${gname()}が途中です。別の対局を始めると、途中の対局は消えます。`;$('xd').showModal()};
+$('xn').onclick=()=>{const f=go2;$('xd').close();f()};$('xr').onclick=()=>{$('xd').close();resume()};$('xc').onclick=()=>$('xd').close();$('xd').addEventListener('close',()=>{$('lv').value=now()});
+const now=()=>({les:L?CO[L.c][2]:0,game:S?.goal?21:S?.lv,quiz:6,home:7,dr:KN[D?.k],goal:21,glos:8}[V]);
 const resume=()=>{L=null;setSeat(wind(0));GO=S.goal||null;show('game');$('lv').value=S.goal?21:S.lv;if(['draw','cpu','me'].includes(S.phase))go();else render()};
-// 学ぶ順番: [名前, 説明, 済みか, 開く, // 学ぶ順番: [名前, 説明, 済みか, 開く, メニューの値]メニューの値]。ホームもメニューも、この一覧から作る
+// 学ぶ順番: [名前, 説明, 済みか, 開く, メニューの値]。ホームもメニューも、この一覧から作る
 const RO=[
 ['ゼロから','牌の種類と、アガリの形を知る',()=>mem.done.l0,()=>lesson(mem.li||0,0),0],
 ['卓の見方','山・ドラ・リーチの置き方を見る',()=>mem.done.l9,()=>lesson(mem.ti||0,1),9],
@@ -710,7 +725,7 @@ const RO=[
 const nameOf=v=>RO.find(x=>x[4]===v)[0];
 function home(){
  L=null;show('home');$('lv').value=7;const mid=alive(),d=due().length;
- $('nx').innerHTML=mid?`<small>途中の対局</small><h2>${S.goal?`役づくり「${goalOf()[1]}」`:`「${nameOf(S.lv)}」`}のつきから</h2><p>${S.m?`東${S.m.k}局。あなたは${F(S.m.pts[0])}点です。`:`残り${S.wall.length}枚の場面です。`}</p><button class="go" id="ng">対局にもどる</button>`.replace('のつき','のつづき'):'';
+ $('nx').innerHTML=mid?`<small>途中の対局</small><h2>${gname()}のつづきから</h2><p>${S.m?`東${S.m.k}局。あなたは${F(S.m.pts[0])}点です。`:`残り${S.wall.length}枚の場面です。`}</p><button class="go" id="ng">対局にもどる</button>`:'';
  if(mid)$('ng').onclick=resume;
  $('pr').innerHTML=PR.map((x,i)=>`<button data-i="${i}">${x[0]}<small>${x[1]}</small></button>`).join('');
  $('rd').innerHTML=RO.map((y,i)=>`<li><button data-i="${i}" class="${y[2]()?'d':''}"><span class="n">${y[2]()?'<svg width="18" height="18" viewBox="0 0 18 18" role="img" aria-label="済み"><path d="M3 9l4 4 8-9" fill="none" stroke="#17242e" stroke-width="3" stroke-linecap="round"/></svg>':i+1}</span><span>${y[0]}<small>${y[1]}</small></span></button></li>`).join('');
@@ -760,8 +775,8 @@ $('dh').onclick=e=>{const b=e.target.closest('button');if(!b||D.p!==null)return;
 $('dn').onclick=()=>{if(D.i>4)return drill(D.k);D.i++;if(D.i>4){mem.dr=mem.dr||{};mem.dr[D.k]=Math.max(mem.dr[D.k]||0,D.ok);save()}else mkD();drawD();scrollTo(0,0);if(D.i<5&&D.k==='ear'&&!D.txt)hear()};
 $('cb').onclick=()=>{if(V==='les'&&L.i===CS[L.c].length-1){mem.seen.les=1;mem.done[CO[L.c][1]]=1;mem[CO[L.c][0]]=0;save()}home()};
 $('hy').onclick=openY;$('hg').onclick=glos;
-$('lv').onchange=e=>{const v=+e.target.value;if(v===8){const o={les:L?CO[L.c][2]:0,game:S?.goal?21:S?.lv,quiz:6,home:7,dr:KN[D?.k],goal:21}[V];$('lv').value=o;return glos()}prev=null;if(v===7)home();else if(v===6)quiz();else if(v===21)goals();else if(v===20)drill('cut');else if(v===22)drill('def');else if(v===23)drill('ear');else{const c=CO.findIndex(x=>x[2]===v);c<0?play(v):lesson(mem[CO[c][0]]||0,c)}};
-const start=d=>{if(d&&d.S)S=d.S;if(d&&d.V==='game'&&S)resume();else if(d&&d.L){L={c:0,k:0,d:roll(),...d.L};if(L.i>=CS[L.c].length)L.i=0;$('lv').value=CO[L.c][2];drawL()}else home()};
+$('lv').onchange=e=>{const v=+e.target.value;if(v===8){$('lv').value=now();return glos()}if(V!=='glos')prev=null;if(v===7)home();else if(v===6)quiz();else if(v===21)goals();else if(v===20)drill('cut');else if(v===22)drill('def');else if(v===23)drill('ear');else{const c=CO.findIndex(x=>x[2]===v);c<0?play(v):lesson(mem[CO[c][0]]||0,c)}};
+const start=d=>{S=d&&d.S||kept();if(d&&d.V==='game'&&S)resume();else if(d&&d.L){L={c:0,k:0,d:roll(),...d.L};if(L.i>=CS[L.c].length)L.i=0;$('lv').value=CO[L.c][2];drawL()}else home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,L:V==='les'?L:null,V}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script><script>
